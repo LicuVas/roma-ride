@@ -41,6 +41,27 @@ function MapClickHandler({ onMapClick, isSelectingPickup, isSelectingDropoff }) 
   return null
 }
 
+function InvalidateSize() {
+  const map = useMap()
+
+  useEffect(() => {
+    // Fix for tiles not loading correctly on initial render
+    const timer = setTimeout(() => {
+      map.invalidateSize()
+    }, 100)
+
+    const handleResize = () => map.invalidateSize()
+    window.addEventListener('resize', handleResize)
+
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('resize', handleResize)
+    }
+  }, [map])
+
+  return null
+}
+
 function FitBounds({ pickup, dropoff }) {
   const map = useMap()
 
@@ -76,6 +97,8 @@ export default function RideMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+
+        <InvalidateSize />
 
         <MapClickHandler
           onMapClick={onMapClick}
